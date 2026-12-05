@@ -3,6 +3,7 @@ import type { ModuleKey } from "@/shared/auth/interfaces/rbac.interface";
 export const MODULE_ICON_SIZES: Partial<Record<ModuleKey, string>> = {
   rh_empleados: "h-7 w-7",
   rh_becarios: "h-8 w-8",
+  rh_inventario_merch: "h-7 w-7",
 };
 import dashboardIcon from "@/assets/images/Dashboard.png";
 import propiedadesIcon from "@/assets/images/Propiedades.png";
@@ -20,6 +21,7 @@ import becarioIcon from "@/assets/icons/graduation.png";
 import candidatoIcon from "@/assets/icons/candidat.png";
 import eventoIcon from "@/assets/icons/party.png";
 import archivoIcon from "@/assets/icons/docuement.png";
+import inventarioMerchIcon from "@/assets/icons/invent.png";
 import recursosHumanosIcon from "@/assets/icons/mano.png";
 
 export const MODULE_ICONS: Record<ModuleKey, string> = {
@@ -46,6 +48,7 @@ export const MODULE_ICONS: Record<ModuleKey, string> = {
   rh_becarios: becarioIcon,
   rh_eventos: eventoIcon,
   rh_archivo: archivoIcon,
+  rh_inventario_merch: inventarioMerchIcon,
 };
 
 export type NavGroupConfig = {
@@ -80,7 +83,7 @@ export const NAV_GROUP_CONFIGS: NavGroupConfig[] = [
     label: "Recursos Humanos",
     icon: recursosHumanosIcon,
     iconClassName: "h-9 w-9",
-    modules: ["rh_empleados", "rh_becarios", "rh_candidatos", "rh_eventos", "rh_archivo"],
+    modules: ["rh_empleados", "rh_becarios", "rh_candidatos", "rh_eventos", "rh_archivo", "rh_inventario_merch"],
   },
   {
     label: "Administración",

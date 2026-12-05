@@ -84,6 +84,7 @@ export const PropertyDetailView = () => {
   // Estado para controlar las pestañas
   const [activeTab, setActiveTab] = useState<"info" | "visitas">("info");
   const [isDownloadingImages, setIsDownloadingImages] = useState(false);
+  const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [mapsPreviewUrl, setMapsPreviewUrl] = useState<string | null>(null);
 
@@ -177,6 +178,22 @@ export const PropertyDetailView = () => {
     } catch {
       const match = url.match(/\.([a-zA-Z0-9]+)$/);
       return match?.[1] ?? "jpg";
+    }
+  }
+
+  async function downloadSingleImage(img: { url: string; titulo?: string }, index: number) {
+    if (downloadingIndex !== null) return;
+    setDownloadingIndex(index);
+    try {
+      const response = await fetch(img.url);
+      if (!response.ok) throw new Error("No se pudo descargar la imagen.");
+      const blob = await response.blob();
+      const safeTitle = sanitizeFileNamePart(img.titulo || `imagen-${index + 1}`);
+      const extension = getImageExtension(img.url);
+      const fileName = `${sanitizeFileNamePart(slugBase)}-${safeTitle}.${extension}`;
+      saveAs(blob, fileName);
+    } finally {
+      setDownloadingIndex(null);
     }
   }
 
@@ -998,6 +1015,23 @@ export const PropertyDetailView = () => {
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
                         loading="lazy"
                       />
+                      {!img.url.includes("/placeholder-image.jpg") && (
+                        <button
+                          type="button"
+                          onClick={() => downloadSingleImage(img, index)}
+                          disabled={downloadingIndex !== null}
+                          title="Descargar imagen"
+                          className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-white/90 hover:bg-white rounded-lg p-1.5 shadow-sm border border-slate-200 text-slate-700 disabled:cursor-not-allowed"
+                        >
+                          {downloadingIndex === index ? (
+                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" />
+                          ) : (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                          )}
+                        </button>
+                      )}
                       {img.titulo ? (
                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 to-transparent px-4 py-3">
                           <p className="text-sm font-semibold text-white">

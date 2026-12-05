@@ -21,7 +21,8 @@ export type ModuleKey =
   | 'rh_candidatos'
   | 'rh_becarios'
   | 'rh_eventos'
-  | 'rh_archivo';
+  | 'rh_archivo'
+  | 'rh_inventario_merch';
 
 export type ModulePermissions = {
   ver: boolean;

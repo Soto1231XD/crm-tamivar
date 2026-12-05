@@ -94,6 +94,9 @@ const EventoDetailPage = lazy(() =>
 const ArchivoRHPage = lazy(() =>
   import("@/modules/empleados/pages/ArchivoRHPage").then((m) => ({ default: m.ArchivoRHPage }))
 );
+const InventarioMerchPage = lazy(() =>
+  import("@/modules/inventarioMerch/pages/InventarioMerchPage").then((m) => ({ default: m.InventarioMerchPage }))
+);
 
 export function AppRoutes() {
   return (
@@ -204,6 +207,10 @@ export function AppRoutes() {
 
           <Route element={<ProtectedRoute module="rh_archivo" />}>
             <Route path="modulos/rh/archivo" element={<ArchivoRHPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute module="rh_inventario_merch" />}>
+            <Route path="modulos/rh/inventario-merch" element={<InventarioMerchPage />} />
           </Route>
         </Route>
       </Route>
