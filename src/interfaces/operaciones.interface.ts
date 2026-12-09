@@ -30,6 +30,10 @@ export interface OperacionFiniquitada {
   entrega_casa: boolean;
   estado_whatsapp: string;
   whatsapp_enviado_en: string | null;
+  wa_propietario_estado: string;
+  wa_propietario_en: string | null;
+  wa_cliente_estado: string;
+  wa_cliente_en: string | null;
   creado_en: string;
   actualizado_en: string;
   comision?: Comision | null;

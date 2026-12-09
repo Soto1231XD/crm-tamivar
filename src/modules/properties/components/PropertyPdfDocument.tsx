@@ -536,11 +536,13 @@ export const PropertyPdfDocument = ({
         {property.imagenes && property.imagenes.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Anexo Fotográfico</Text>
-
             <View style={styles.galleryGrid}>
               {property.imagenes.map((img, idx) => (
                 <View key={idx} style={styles.galleryCol} wrap={false}>
-                  <Image src={img.url} style={styles.galleryImage} />
+                  <Image
+                    src={img.url}
+                    style={{ ...styles.galleryImage, height: idx % 6 >= 4 ? 170 : 250 }}
+                  />
                 </View>
               ))}
             </View>

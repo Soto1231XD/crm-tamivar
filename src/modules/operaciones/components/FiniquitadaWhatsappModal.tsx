@@ -15,6 +15,8 @@ const WA_ICON = (
   </svg>
 );
 
+type Tipo = "cliente" | "propietario";
+
 interface Props {
   finiquitada: OperacionFiniquitada;
   onClose: () => void;
@@ -22,11 +24,20 @@ interface Props {
 }
 
 export function FiniquitadaWhatsappModal({ finiquitada, onClose, onSent }: Props) {
+  const [tipo, setTipo] = useState<Tipo>("cliente");
   const [nombre, setNombre] = useState(finiquitada.cliente ?? "");
   const [telefono, setTelefono] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sentNombre, setSentNombre] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const handleTipoChange = (t: Tipo) => {
+    setTipo(t);
+    setNombre(t === "cliente" ? (finiquitada.cliente ?? "") : (finiquitada.propietario ?? ""));
+    setTelefono("");
+    setError(null);
+  };
 
   const canSend = nombre.trim().length > 0 && telefono.trim().length >= 8;
 
@@ -39,10 +50,21 @@ export function FiniquitadaWhatsappModal({ finiquitada, onClose, onSent }: Props
         method: "POST",
         data: { to: telefono.trim(), nombre: nombre.trim() },
       });
-      await updateFiniquitada(finiquitada.id, {
-        estado_whatsapp: "Enviado",
-        whatsapp_enviado_en: new Date().toISOString(),
-      });
+
+      const now = new Date().toISOString();
+      if (tipo === "propietario") {
+        await updateFiniquitada(finiquitada.id, {
+          wa_propietario_estado: "Enviado",
+          wa_propietario_en: now,
+        });
+      } else {
+        await updateFiniquitada(finiquitada.id, {
+          wa_cliente_estado: "Enviado",
+          wa_cliente_en: now,
+        });
+      }
+
+      setSentNombre(nombre.trim());
       setSent(true);
       onSent();
     } catch (err) {
@@ -59,7 +81,8 @@ export function FiniquitadaWhatsappModal({ finiquitada, onClose, onSent }: Props
           <p className="text-5xl">✅</p>
           <p className="text-sm text-slate-600">
             Solicitud de reseña enviada a{" "}
-            <span className="font-semibold text-slate-800">{nombre}</span>.
+            <span className="font-semibold text-slate-800">{sentNombre}</span>{" "}
+            <span className="text-slate-400">({tipo === "cliente" ? "Cliente" : "Propietario"})</span>.
           </p>
           <button
             type="button"
@@ -78,14 +101,36 @@ export function FiniquitadaWhatsappModal({ finiquitada, onClose, onSent }: Props
       isOpen
       onClose={onClose}
       title="Solicitar reseña en Facebook"
-      subtitle="El mensaje se enviará por WhatsApp al cliente"
+      subtitle="El mensaje se enviará por WhatsApp"
       maxWidthClassName="max-w-md"
     >
       <div className="space-y-4">
+        {/* Selector de tipo */}
+        <div>
+          <label className={LABEL}>Enviar a</label>
+          <div className="grid grid-cols-2 gap-2">
+            {(["cliente", "propietario"] as Tipo[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => handleTipoChange(t)}
+                className={[
+                  "rounded-xl border px-3 py-2.5 text-sm font-semibold transition",
+                  tipo === t
+                    ? "border-[#312C85] bg-[#312C85]/5 text-[#312C85]"
+                    : "border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300",
+                ].join(" ")}
+              >
+                {t === "cliente" ? "👤 Cliente" : "🏠 Propietario"}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Campos */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label className={LABEL}>Nombre del cliente</label>
+        <div className="grid gap-3">
+          <div>
+            <label className={LABEL}>Nombre</label>
             <input
               type="text"
               className={INPUT}
@@ -94,7 +139,7 @@ export function FiniquitadaWhatsappModal({ finiquitada, onClose, onSent }: Props
               placeholder="Ej: Juan Pérez"
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <label className={LABEL}>Número de WhatsApp</label>
             <input
               type="tel"
@@ -112,7 +157,7 @@ export function FiniquitadaWhatsappModal({ finiquitada, onClose, onSent }: Props
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-slate-600 mb-0.5">Plantilla: v2_resena_tamivar</p>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Se enviará la plantilla aprobada de WhatsApp personalizada con el nombre del cliente.
+              Se enviará la plantilla aprobada de WhatsApp personalizada con el nombre.
             </p>
           </div>
         </div>

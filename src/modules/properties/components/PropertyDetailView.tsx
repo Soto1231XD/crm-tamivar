@@ -21,6 +21,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
+
 function buildMapsPreviewUrl(mapsLink: string | undefined, addressLabel: string) {
   const fallbackQuery = addressLabel.trim();
 
@@ -30,13 +31,11 @@ function buildMapsPreviewUrl(mapsLink: string | undefined, addressLabel: string)
       : null;
   }
 
-  // 1. Extraer coordenadas @lat,lon — presentes en casi todos los links de Google Maps
   const coordMatch = mapsLink.match(/@(-?\d+\.?\d+),(-?\d+\.?\d+)/);
   if (coordMatch) {
     return `https://www.google.com/maps?output=embed&q=${coordMatch[1]},${coordMatch[2]}`;
   }
 
-  // 2. Formato /search/lat,+lon generado por URLs cortas expandidas (maps.app.goo.gl)
   const searchCoordMatch = mapsLink.match(/\/search\/(-?\d+\.?\d+),\+?(-?\d+\.?\d+)/);
   if (searchCoordMatch) {
     return `https://www.google.com/maps?output=embed&q=${searchCoordMatch[1]},${searchCoordMatch[2]}`;
@@ -44,25 +43,20 @@ function buildMapsPreviewUrl(mapsLink: string | undefined, addressLabel: string)
 
   try {
     const parsedUrl = new URL(mapsLink);
-
-    // 3. Parámetro ?q= (puede ser texto o coordenadas)
     const queryCandidate =
       parsedUrl.searchParams.get("q") ||
       parsedUrl.searchParams.get("query") ||
       parsedUrl.searchParams.get("destination") ||
       parsedUrl.searchParams.get("daddr");
-
     if (queryCandidate?.trim()) {
       return `https://www.google.com/maps?output=embed&q=${encodeURIComponent(queryCandidate.trim())}`;
     }
-
-    // 4. Nombre del lugar en la ruta /place/Nombre/ (último recurso antes del fallback)
     const placeMatch = decodeURIComponent(parsedUrl.pathname).match(/\/place\/([^/]+)/i);
     if (placeMatch?.[1]) {
       return `https://www.google.com/maps?output=embed&q=${encodeURIComponent(placeMatch[1].replace(/\+/g, " "))}`;
     }
   } catch {
-    // URL malformada, cae al fallback de dirección
+    // URL malformada
   }
 
   return fallbackQuery
@@ -102,19 +96,15 @@ export const PropertyDetailView = () => {
     const enlace = currentProperty.enlace_direccion;
     const fallback = formatFullDireccion(currentProperty.direccion);
 
-    const isShortUrl =
-      enlace && /maps\.app\.goo\.gl|goo\.gl\/maps/i.test(enlace);
+    const isShortUrl = enlace && /maps\.app\.goo\.gl|goo\.gl\/maps/i.test(enlace);
 
     if (!isShortUrl) {
       setMapsPreviewUrl(buildMapsPreviewUrl(enlace, fallback));
       return;
     }
 
-    // URL corta: el API la resuelve server-side (sin CORS)
     const apiBase = import.meta.env.VITE_API_URL || "http://localhost:3000";
-    fetch(
-      `${apiBase}/utils/expand-maps-url?url=${encodeURIComponent(enlace)}`,
-    )
+    fetch(`${apiBase}/utils/expand-maps-url?url=${encodeURIComponent(enlace)}`)
       .then((r) => r.json())
       .then((data: { url: string }) => {
         setMapsPreviewUrl(buildMapsPreviewUrl(data.url, fallback));
@@ -902,19 +892,14 @@ export const PropertyDetailView = () => {
             </div>
           </div>
 
-          {/* GALERÍA DE IMÁGENES */}
+          {/* UBICACIÓN */}
           {mapsPreviewUrl && (
             <div className="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
               <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    Previsualizacion del mapa
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Vista rapida solo dentro del CRM.
-                  </p>
+                  <p className="text-sm font-semibold text-slate-900">Ubicación</p>
+                  <p className="text-xs text-slate-500">Vista rápida solo dentro del CRM.</p>
                 </div>
-
                 {currentProperty.enlace_direccion && (
                   <a
                     href={currentProperty.enlace_direccion}
@@ -926,7 +911,6 @@ export const PropertyDetailView = () => {
                   </a>
                 )}
               </div>
-
               <div className="relative h-[320px] w-full bg-slate-100">
                 <iframe
                   title={`Mapa de ${currentProperty.titulo}`}

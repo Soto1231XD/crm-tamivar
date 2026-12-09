@@ -1,5 +1,5 @@
-// CartoDB tiles — soportan CORS (Access-Control-Allow-Origin: *) de forma confiable
-const TILE_URL = "https://a.basemaps.cartocdn.com/rastertiles/voyager";
+// OpenStreetMap tiles — CORS habilitado, sin API key
+const TILE_URL = "https://tile.openstreetmap.org";
 
 // Resuelve URLs cortas de Google Maps (maps.app.goo.gl) a través del API server-side
 async function expandShortUrl(url: string): Promise<string> {

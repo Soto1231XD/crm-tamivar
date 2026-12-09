@@ -369,16 +369,25 @@ export function OperacionesPage() {
         : <span className="rounded-full bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-400 border border-slate-200">Pendiente</span> },
     {
       header: "Estado WA",
-      render: (r) => (
-        <span className={[
-          "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-          r.estado_whatsapp === "Enviado"
-            ? "bg-green-100 text-green-700"
-            : "bg-amber-100 text-amber-700",
-        ].join(" ")}>
-          {r.estado_whatsapp ?? "Pendiente"}
-        </span>
-      ),
+      render: (r) => {
+        const badge = (label: string, estado: string) => (
+          <span className={[
+            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
+            estado === "Enviado"
+              ? "bg-green-100 text-green-700"
+              : "bg-amber-100 text-amber-700",
+          ].join(" ")}>
+            <span className="text-[10px] opacity-60">{label}</span>
+            {estado}
+          </span>
+        );
+        return (
+          <div className="flex flex-col gap-1">
+            {badge("P", r.wa_propietario_estado ?? "Pendiente")}
+            {badge("C", r.wa_cliente_estado ?? "Pendiente")}
+          </div>
+        );
+      },
     },
     {
       header: "Enviar WA",
@@ -398,9 +407,17 @@ export function OperacionesPage() {
     },
     {
       header: "Fecha envío WA",
-      render: (r) => r.whatsapp_enviado_en
-        ? <span className="text-xs text-slate-600">{fmtDate(r.whatsapp_enviado_en)}</span>
-        : <span className="text-slate-300">—</span>,
+      render: (r) => {
+        const fechaP = r.wa_propietario_en;
+        const fechaC = r.wa_cliente_en;
+        if (!fechaP && !fechaC) return <span className="text-slate-300">—</span>;
+        return (
+          <div className="flex flex-col gap-0.5 text-xs text-slate-600">
+            {fechaP && <span><span className="opacity-50">P: </span>{fmtDate(fechaP)}</span>}
+            {fechaC && <span><span className="opacity-50">C: </span>{fmtDate(fechaC)}</span>}
+          </div>
+        );
+      },
     },
   ];
 

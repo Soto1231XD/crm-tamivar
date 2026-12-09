@@ -42,10 +42,11 @@ export function PublicacionesTab({
     const d = new Date(p.creado_en);
     return d.getMonth() + 1 === mes && d.getFullYear() === anio;
   });
-  const yaSubiHoy = propias.some((p) => {
+  const publicacionesHoy = propias.filter((p) => {
     const d = new Date(p.creado_en);
     return d.toDateString() === hoy.toDateString();
-  });
+  }).length;
+  const yaSubiHoy = publicacionesHoy >= 2;
 
   const publicacionesFiltradas = canSeeAll && busqueda.trim()
     ? publicaciones.filter((p) =>
@@ -115,7 +116,7 @@ export function PublicacionesTab({
         </div>
         {!canSeeAll && yaSubiHoy && (
           <div className="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-sm text-amber-700 font-medium">
-            Ya subiste tu publicación de hoy. Vuelve mañana.
+            Ya alcanzaste el límite de 2 publicaciones de hoy. Vuelve mañana.
           </div>
         )}
         <div className={`space-y-3 ${!canSeeAll && yaSubiHoy ? "opacity-50 pointer-events-none" : ""}`}>
