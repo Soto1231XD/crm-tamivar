@@ -1,6 +1,7 @@
 import agregarIcon from '../../../assets/images/Agregar.png';
 import { useAuthStore } from '@/shared/auth/useAuthStore';
 import { useHasPermission } from '@/shared/auth/permissions/useHasPermission';
+import { isSalesAdvisorOnly } from '@/shared/auth/role.utils';
 import { TablePagination } from '../../../shared/components/TablePagination';
 import { CreateLeadModal } from '../components/CreateLeadModal';
 import { DeleteLeadConfirmModal } from '../components/DeleteLeadConfirmModal';
@@ -30,10 +31,7 @@ export function LeadsPage() {
   const normalizedRoles = (user?.roles ?? []).map(normalizeRoleName);
   const isSalesAdvisor =
     normalizedRoles.includes('asesor de ventas') || normalizedRoles.includes('asesor ventas');
-  const canSeeInterno =
-    normalizedRoles.includes('super administrador') ||
-    normalizedRoles.includes('administrador') ||
-    normalizedRoles.includes('coordinador de ventas');
+  const canSeeInterno = user ? !isSalesAdvisorOnly(user) : false;
 
   const {
     isLoading,
