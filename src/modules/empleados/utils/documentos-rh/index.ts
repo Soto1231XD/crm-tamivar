@@ -46,4 +46,5 @@ export { generarPlanMejora } from "./doc-plan-mejora";
 export type { PIPData } from "./doc-plan-mejora";
 export { generarFiniquito } from "./doc-finiquito";
 export type { FiniquitoData } from "./doc-finiquito";
+export { generarPermisoTramitesPersonales } from "./doc-tramites-personales";
 export { generarAmonestacionVerbal } from "./doc-amonestacion-verbal";

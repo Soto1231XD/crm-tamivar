@@ -46,3 +46,19 @@ export const sendRevolucionCampaign = (
     method: "POST",
     data: { recipients },
   });
+
+export const sendNavidadCampaign = (
+  recipients: { telefono: string; nombre: string }[],
+) =>
+  apiRequest<FestividadCampaignResult>("/whatsapp/campaign-navidad", {
+    method: "POST",
+    data: { recipients },
+  });
+
+export const sendAnioNuevoCampaign = (
+  recipients: { telefono: string; nombre: string }[],
+) =>
+  apiRequest<FestividadCampaignResult>("/whatsapp/campaign-anio-nuevo", {
+    method: "POST",
+    data: { recipients },
+  });

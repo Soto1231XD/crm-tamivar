@@ -27,6 +27,8 @@ export type CreateVacacionPayload = {
 
 export type UpdateVacacionPayload = Partial<Omit<CreateVacacionPayload, "empleado_id">>;
 
+export type VacacionGlobal = Vacacion & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+export const getAllVacaciones = () => apiRequest<VacacionGlobal[]>("/vacaciones");
 export const getVacacionesByEmpleado = (empleadoId: number) =>
   apiRequest<Vacacion[]>(`/vacaciones/empleado/${empleadoId}`);
 

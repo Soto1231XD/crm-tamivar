@@ -233,12 +233,7 @@ export async function generarResponsivaMateriales(
 
         new Paragraph({ spacing: { after: 160 }, children: [] }),
 
-        // Fotos (si existen)
-        ...photoSection,
-
-        new Paragraph({ spacing: { before: 300, after: 0 }, children: [] }),
-
-        // Firmas
+        // Firmas (van antes de las fotos)
         new Table({
           width: { size: TBL, type: WidthType.DXA },
           columnWidths: [HALF, HALF],
@@ -275,6 +270,9 @@ export async function generarResponsivaMateriales(
             }),
           ],
         }),
+
+        // Fotos (van después de las firmas)
+        ...photoSection,
       ],
     }],
   });

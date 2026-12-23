@@ -19,6 +19,8 @@ export type CreateBajaPayload = {
 
 export type UpdateBajaPayload = Partial<Omit<CreateBajaPayload, "empleado_id">>;
 
+export type BajaGlobal = Baja & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+export const getAllBajas = () => apiRequest<BajaGlobal[]>("/bajas");
 export const getBajasByEmpleado = (empleadoId: number) =>
   apiRequest<Baja[]>(`/bajas/empleado/${empleadoId}`);
 

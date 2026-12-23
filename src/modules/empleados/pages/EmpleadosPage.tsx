@@ -5,6 +5,8 @@ import { BaseTable } from "@/components/ui/BaseTable";
 import { DeleteConfirmModal } from "@/components/ui/DeleteConfirmModal";
 import { useHasPermission } from "@/shared/auth/permissions/useHasPermission";
 import agregarIcon from "@/assets/images/Agregar.png";
+import desArcIcon from "@/assets/images/DesArc.png";
+import { downloadEmpleadosAsExcel } from "../utils/empleadoExport";
 import {
   getEmpleados,
   createEmpleado,
@@ -25,11 +27,6 @@ function formatDate(iso: string) {
   return d.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-function formatSueldo(val: string) {
-  const n = parseFloat(val);
-  if (isNaN(n)) return "—";
-  return n.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
-}
 
 export function EmpleadosPage() {
   const navigate = useNavigate();
@@ -121,7 +118,6 @@ export function EmpleadosPage() {
     { header: "Área",   render: (e: Empleado) => e.area },
     { header: "Puesto", render: (e: Empleado) => e.puesto },
     { header: "Ingreso", render: (e: Empleado) => formatDate(e.fecha_ingreso) },
-    { header: "Sueldo",  render: (e: Empleado) => formatSueldo(e.sueldo) },
     { header: "Teléfono", render: (e: Empleado) => e.telefono ?? "—" },
     { header: "Correo",   render: (e: Empleado) => e.correo ?? "—" },
     {
@@ -163,6 +159,16 @@ export function EmpleadosPage() {
             {filtered.length} {filtered.length === 1 ? "empleado" : "empleados"}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => navigate("/modulos/rh/vista-global")}
+          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50"
+        >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h8M4 18h8" />
+          </svg>
+          Vista global
+        </button>
         {canCreate && (
           <button
             type="button"
@@ -207,6 +213,14 @@ export function EmpleadosPage() {
           <option value="Activo">Activo</option>
           <option value="Baja">Baja</option>
         </select>
+        <button
+          type="button"
+          onClick={() => downloadEmpleadosAsExcel(filtered)}
+          className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#15803d]"
+        >
+          <img src={desArcIcon} alt="" className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">Descargar Excel</span>
+        </button>
       </div>
 
       {/* Tabla */}

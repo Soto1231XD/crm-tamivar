@@ -111,16 +111,6 @@ const PRESTACIONES = [
   "Aguinaldo",
 ];
 
-const OBLIGACIONES = [
-  "III.       El trabajador cuenta con los útiles, instrumentos y materiales necesarios para la ejecución de su trabajo.",
-  "VII.       Expedición quincenal de constancia de días trabajados y salario percibido.",
-  "XVI.       Instalar y operar la oficina de acuerdo a las NOM en materia de seguridad, salud y medio ambiente de trabajo, a efecto de prevenir accidentes y enfermedades laborales.",
-  "XVIII.    Fijar visiblemente y difundir en el trabajo las NOM en materia de seguridad, salud y medio ambiente de trabajo.",
-  "XXV.      Contribuir al fomento de las actividades culturales y del deporte entre los trabajadores y proporcionarles los equipos y útiles indispensables.",
-  "XXVI BIS.   Afiliar al centro de trabajo al Instituto del Fondo Nacional para el Consumo de los Trabajadores (FONACOT).",
-  "XXVII BIS.  Otorgar permiso de paternidad de cinco días laborales con goce de sueldo por el nacimiento u adopción de un infante.",
-  "XXVIII.  Participar en la integración y funcionamiento de las comisiones que deban formarse en cada centro de trabajo.",
-];
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 
@@ -206,32 +196,19 @@ export function generarAuditoriaLaboral(empleado: Empleado): void {
     put(r, 3, "", sChk(even));
     put(r, 4, "", sEmpty());
 
-    // Derecha: r=6-8 prestaciones, r=9 sección header obligaciones, r=10-17 obligaciones
+    // Derecha: r=6-8 prestaciones, resto vacío
     const rIdx = r - dataStart; // 0-13
     if (rIdx < PRESTACIONES.length) {
       put(r, 5, PRESTACIONES[rIdx], sData(even));
       put(r, 6, "", sChk(even));
       put(r, 7, "", sChk(even));
-    } else if (rIdx === PRESTACIONES.length) {
-      // Cabecera sección obligaciones
-      put(r, 5, "IV.  OBLIGACIONES DEL PATRÓN (ART. LFT)", sSEC);
-      mg(r, 5, r, 7);
     } else {
-      const oi = rIdx - PRESTACIONES.length - 1; // índice en OBLIGACIONES
-      if (oi < OBLIGACIONES.length) {
-        put(r, 5, OBLIGACIONES[oi], sData(even));
-        put(r, 6, "", sChk(even));
-        put(r, 7, "", sChk(even));
-      } else {
-        put(r, 5, "", sData(even));
-        put(r, 6, "", sChk(even));
-        put(r, 7, "", sChk(even));
-      }
+      put(r, 5, "", sEmpty());
+      put(r, 6, "", sEmpty());
+      put(r, 7, "", sEmpty());
     }
 
-    // Alto de fila: obligaciones largas necesitan más espacio
-    const oi = rIdx - PRESTACIONES.length - 1;
-    hpt(oi >= 0 && oi < OBLIGACIONES.length ? 42 : 22);
+    hpt(22);
     r++;
   }
 

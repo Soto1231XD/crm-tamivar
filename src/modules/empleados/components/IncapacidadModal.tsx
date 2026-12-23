@@ -20,6 +20,10 @@ const DOCS_IMSS: { tipo: string; label: string }[] = [
   { tipo: "imss_hoja_calificacion_st7", label: "Hoja de calificación ST-7" },
 ];
 
+const DOCS_PARTICULAR: { tipo: string; label: string }[] = [
+  { tipo: "particular_evidencia", label: "Evidencia / Comprobante" },
+];
+
 interface Props {
   empleadoId: number;
   initial?: Incapacidad | null;
@@ -54,7 +58,7 @@ export function IncapacidadModal({ empleadoId, initial, onSave, onClose }: Props
       setTipo(initial.tipo as "IMSS" | "Particular");
       setDescripcion(initial.descripcion ?? "");
       setEstatus(initial.estatus as typeof estatus);
-      if (initial.tipo === "IMSS") {
+      if (initial.tipo === "IMSS" || initial.tipo === "Particular") {
         getDocumentosByIncapacidad(initial.id).then(setSavedDocs).catch(() => {});
       }
     }
@@ -78,11 +82,9 @@ export function IncapacidadModal({ empleadoId, initial, onSave, onClose }: Props
       const saved = await onSave(payload);
 
       // Subir archivos seleccionados (en creación) si hay alguno
-      if (tipo === "IMSS") {
-        const uploads = Object.entries(selectedFiles).filter(([, f]) => f !== null && f !== undefined);
-        for (const [tipoDoc, file] of uploads) {
-          if (file) await uploadDocumento(empleadoId, tipoDoc, file, { incapacidad_id: saved.id });
-        }
+      const uploads = Object.entries(selectedFiles).filter(([, f]) => f !== null && f !== undefined);
+      for (const [tipoDoc, file] of uploads) {
+        if (file) await uploadDocumento(empleadoId, tipoDoc, file, { incapacidad_id: saved.id });
       }
 
       onClose();
@@ -117,6 +119,10 @@ export function IncapacidadModal({ empleadoId, initial, onSave, onClose }: Props
       setSaving(false);
     }
   };
+
+  const accept = tipo === "Particular"
+    ? ".pdf,.jpg,.jpeg,.png,.heic,.webp"
+    : ".pdf,.jpg,.jpeg,.png";
 
   const getSaved = (tipoDoc: string) => savedDocs.find(d => d.tipo === tipoDoc);
   const apiBase  = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -179,13 +185,16 @@ export function IncapacidadModal({ empleadoId, initial, onSave, onClose }: Props
         </div>
 
         {/* ── Documentos IMSS (opcionales) ── */}
-        {tipo === "IMSS" && (
+        {(tipo === "IMSS" || tipo === "Particular") && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Documentos IMSS <span className="font-normal normal-case tracking-normal text-slate-400">(opcionales)</span>
+              {tipo === "IMSS"
+                ? <>Documentos IMSS <span className="font-normal normal-case tracking-normal text-slate-400">(opcionales)</span></>
+                : <>Evidencia <span className="font-normal normal-case tracking-normal text-slate-400">(foto o archivo, opcional)</span></>
+              }
             </p>
             <div className="space-y-2.5">
-              {DOCS_IMSS.map(({ tipo: tipoDoc, label }) => {
+              {(tipo === "IMSS" ? DOCS_IMSS : DOCS_PARTICULAR).map(({ tipo: tipoDoc, label }) => {
                 const saved  = getSaved(tipoDoc);
                 const selFile = selectedFiles[tipoDoc];
 
@@ -228,7 +237,7 @@ export function IncapacidadModal({ empleadoId, initial, onSave, onClose }: Props
                           <input
                             ref={el => { fileRefs.current[tipoDoc] = el; }}
                             type="file"
-                            accept=".pdf,.jpg,.jpeg,.png"
+                            accept={accept}
                             className="hidden"
                             onChange={e => {
                               const f = e.target.files?.[0];
@@ -259,7 +268,7 @@ export function IncapacidadModal({ empleadoId, initial, onSave, onClose }: Props
                           <input
                             ref={el => { fileRefs.current[tipoDoc] = el; }}
                             type="file"
-                            accept=".pdf,.jpg,.jpeg,.png"
+                            accept={accept}
                             className="hidden"
                             onChange={e => {
                               const f = e.target.files?.[0] ?? null;

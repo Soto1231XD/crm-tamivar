@@ -24,6 +24,8 @@ import { ClienteModal } from "../components/ClienteModal";
 import { BirthdayWhatsappModal } from "../components/BirthdayWhatsappModal";
 import { FestividadWhatsappModal } from "../components/FestividadWhatsappModal";
 import { RevolucionWhatsappModal } from "../components/RevolucionWhatsappModal";
+import { NavidadWhatsappModal } from "../components/NavidadWhatsappModal";
+import { AnioNuevoWhatsappModal } from "../components/AnioNuevoWhatsappModal";
 
 const MESES: Record<number, string> = {
   1: "ENE", 2: "FEB", 3: "MAR", 4: "ABR", 5: "MAY", 6: "JUN",
@@ -51,6 +53,8 @@ export function CarteraClientesPage() {
   const [bdayModal, setBdayModal]     = useState<{ open: boolean; item: ClienteCartera | null }>({ open: false, item: null });
   const [festividadOpen, setFestividadOpen] = useState(false);
   const [revolucionOpen, setRevolucionOpen] = useState(false);
+  const [navidadOpen, setNavidadOpen]       = useState(false);
+  const [anioNuevoOpen, setAnioNuevoOpen]   = useState(false);
   const [sentBirthdayIds, setSentBirthdayIds] = useState<Set<number>>(new Set());
 
   const [search, setSearch]       = useState("");
@@ -208,6 +212,22 @@ export function CarteraClientesPage() {
                 <img src={skullIcon} alt="" className="h-8 w-8 shrink-0" aria-hidden="true" />
                 <span className="whitespace-nowrap">Día de Muertos</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setNavidadOpen(true)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1da851] sm:w-auto"
+              >
+                <span className="text-xl shrink-0" aria-hidden="true">🎄</span>
+                <span className="whitespace-nowrap">Navidad</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAnioNuevoOpen(true)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1da851] sm:w-auto"
+              >
+                <span className="text-xl shrink-0" aria-hidden="true">🎆</span>
+                <span className="whitespace-nowrap">Año Nuevo</span>
+              </button>
             </>
           )}
           {canCreate && (
@@ -338,6 +358,22 @@ export function CarteraClientesPage() {
         <RevolucionWhatsappModal
           clientes={filtrados}
           onClose={() => setRevolucionOpen(false)}
+        />
+      )}
+
+      {/* Modal Navidad */}
+      {navidadOpen && (
+        <NavidadWhatsappModal
+          clientes={filtrados}
+          onClose={() => setNavidadOpen(false)}
+        />
+      )}
+
+      {/* Modal Año Nuevo */}
+      {anioNuevoOpen && (
+        <AnioNuevoWhatsappModal
+          clientes={filtrados}
+          onClose={() => setAnioNuevoOpen(false)}
         />
       )}
 

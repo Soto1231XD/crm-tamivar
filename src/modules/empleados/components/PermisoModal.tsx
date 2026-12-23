@@ -30,7 +30,9 @@ export function PermisoModal({ empleadoId, initial, onSave, onClose }: Props) {
   const isEdit = Boolean(initial);
 
   const [fecha, setFecha] = useState("");
-  const [tipo, setTipo] = useState<"Personal" | "Médico" | "Familiar" | "Tardanza" | "Entrada Tarde" | "Inasistencia" | "Lactancia" | "Falta Justificada" | "Permiso para llegar tarde" | "Salida Anticipada">("Personal");
+  const [tipo, setTipo] = useState<"Personal" | "Médico" | "Familiar" | "Tardanza" | "Entrada Tarde" | "Inasistencia" | "Lactancia" | "Falta Justificada" | "Permiso para llegar tarde" | "Salida Anticipada" | "Trámites Personales">("Personal");
+  const [tpHoraInicio, setTpHoraInicio] = useState("");
+  const [tpHoraFin, setTpHoraFin]     = useState("");
   const [conGoce, setConGoce] = useState(true);
   const [descripcion, setDescripcion] = useState("");
   const [horaLlegada, setHoraLlegada] = useState("");
@@ -59,6 +61,7 @@ export function PermisoModal({ empleadoId, initial, onSave, onClose }: Props) {
   const esFaltaJustificada = tipo === "Falta Justificada";
   const esPermisoLlegarTarde = tipo === "Permiso para llegar tarde";
   const esSalidaAnticipada = tipo === "Salida Anticipada";
+  const esTramitesPersonales = tipo === "Trámites Personales";
   const retraso = (esTardanza || esEntradaTarde || esPermisoLlegarTarde) && horaLlegada ? calcularRetraso(HORA_ENTRADA, horaLlegada) : "";
 
   useEffect(() => {
@@ -82,6 +85,10 @@ export function PermisoModal({ empleadoId, initial, onSave, onClose }: Props) {
         setSaHoraHabSalida(habSalida ?? "18:00");
         setSaHoraAutorizada(autorizada ?? "");
         setSaForma((forma as "reduccion_comida" | "reposicion" | "sin_goce" | "no_aplica") ?? "no_aplica");
+      } else if (initial.tipo === "Trámites Personales" && initial.hora_llegada) {
+        const [ini, fin] = initial.hora_llegada.split("|");
+        setTpHoraInicio(ini ?? "");
+        setTpHoraFin(fin ?? "");
       } else {
         // Para Falta Justificada hora_llegada es una fecha (fin de ausencia)
         setHoraLlegada(initial.hora_llegada ?? "");
@@ -96,10 +103,14 @@ export function PermisoModal({ empleadoId, initial, onSave, onClose }: Props) {
     }
   }, [initial]);
 
-  // Solo estos tipos tienen goce fijo (sin goce de ley)
+  // Goce fijo según tipo
   useEffect(() => {
     if (esTardanza || esInasistencia || esFaltaJustificada) setConGoce(false);
   }, [esTardanza, esInasistencia, esFaltaJustificada]);
+
+  useEffect(() => {
+    if (esTramitesPersonales) setConGoce(true);
+  }, [esTramitesPersonales]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,6 +140,8 @@ export function PermisoModal({ empleadoId, initial, onSave, onClose }: Props) {
         ? `${horarioLac.entrada}|${horarioLac.salidaHabLV}|${horarioLac.salidaHabSab}|${horarioLac.salidaNuevaLV}|${horarioLac.salidaNuevaSab}`
         : esSalidaAnticipada
         ? `${saHorario}|${saHoraHabSalida}|${saHoraAutorizada}|${saForma}`
+        : esTramitesPersonales
+        ? (tpHoraInicio || tpHoraFin ? `${tpHoraInicio}|${tpHoraFin}` : null)
         : esFaltaJustificada ? horaLlegada
         : needsHora ? horaLlegada : null;
       const payload = isEdit
@@ -191,6 +204,7 @@ export function PermisoModal({ empleadoId, initial, onSave, onClose }: Props) {
               <option value="Falta Justificada">Falta Justificada — Constancia sin goce de sueldo</option>
               <option value="Permiso para llegar tarde">Permiso para llegar tarde — Con goce, sin goce o reposición</option>
               <option value="Salida Anticipada">Salida Anticipada — Con compensación de tiempo</option>
+              <option value="Trámites Personales">Trámites Personales — 3 horas con goce de sueldo</option>
             </select>
           </div>
         </div>
@@ -467,6 +481,59 @@ export function PermisoModal({ empleadoId, initial, onSave, onClose }: Props) {
                 />
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Sección especial Trámites Personales */}
+        {esTramitesPersonales && (
+          <div className="rounded-2xl border border-purple-100 bg-purple-50/50 p-4 space-y-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-purple-500">Horario del permiso (opcional)</p>
+              <p className="text-xs text-slate-500 mt-1">Llena solo el campo que aplique según el caso.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className={LABEL}>Entrar tarde</label>
+                <p className="text-[11px] text-slate-400 mb-1">Hora a la que llegará</p>
+                <input
+                  type="time"
+                  className={INPUT}
+                  value={tpHoraInicio}
+                  onChange={(e) => setTpHoraInicio(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={LABEL}>Salida anticipada</label>
+                <p className="text-[11px] text-slate-400 mb-1">Hora a la que saldrá</p>
+                <input
+                  type="time"
+                  className={INPUT}
+                  value={tpHoraFin}
+                  onChange={(e) => setTpHoraFin(e.target.value)}
+                />
+              </div>
+            </div>
+            {(tpHoraInicio || tpHoraFin) && (() => {
+              const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+              let mins = 0;
+              if (tpHoraInicio && tpHoraFin) {
+                mins = toMin(tpHoraFin) - toMin(tpHoraInicio);
+              } else if (tpHoraInicio) {
+                mins = toMin(tpHoraInicio) - toMin("09:00"); // entrar tarde desde las 9
+              } else if (tpHoraFin) {
+                mins = toMin("18:00") - toMin(tpHoraFin); // salida anticipada hasta las 18
+              }
+              if (mins <= 0) return null;
+              const horas = Math.floor(mins / 60);
+              const resto = mins % 60;
+              return (
+                <div className="rounded-xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-sm text-purple-700">
+                  <span className="font-semibold">Horas a usar: </span>
+                  {horas > 0 && `${horas}h`}{resto > 0 && ` ${resto}min`}
+                  {" "}de las 3 horas mensuales disponibles
+                </div>
+              );
+            })()}
           </div>
         )}
 

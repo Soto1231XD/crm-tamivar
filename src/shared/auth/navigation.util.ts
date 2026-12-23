@@ -24,7 +24,6 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   rh_empleados: "Empleados",
   rh_candidatos: "Candidatos",
   rh_becarios: "Becarios",
-  rh_eventos: "Eventos / Convivios",
   rh_archivo: "Archivo RH",
   rh_inventario_merch: "Inventario Merch",
 };
@@ -51,7 +50,6 @@ export const MODULE_PATHS: Record<ModuleKey, string> = {
   rh_empleados: "/modulos/rh/empleados",
   rh_candidatos: "/modulos/rh/candidatos",
   rh_becarios: "/modulos/rh/becarios",
-  rh_eventos: "/modulos/rh/eventos",
   rh_archivo: "/modulos/rh/archivo",
   rh_inventario_merch: "/modulos/rh/inventario-merch",
 };
@@ -127,7 +125,6 @@ export function getAvailableModules(
     "rh_empleados",
     "rh_candidatos",
     "rh_becarios",
-    "rh_eventos",
     "rh_archivo",
     "rh_inventario_merch",
   ];

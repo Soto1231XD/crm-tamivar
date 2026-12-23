@@ -19,6 +19,9 @@ export type CreateFaltaPayload = {
 
 export type UpdateFaltaPayload = Partial<Omit<CreateFaltaPayload, "empleado_id">>;
 
+export type FaltaGlobal = Falta & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+
+export const getAllFaltas = () => apiRequest<FaltaGlobal[]>("/faltas");
 export const getFaltasByEmpleado = (empleadoId: number) =>
   apiRequest<Falta[]>(`/faltas/empleado/${empleadoId}`);
 

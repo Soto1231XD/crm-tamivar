@@ -20,7 +20,6 @@ export type ModuleKey =
   | 'rh_empleados'
   | 'rh_candidatos'
   | 'rh_becarios'
-  | 'rh_eventos'
   | 'rh_archivo'
   | 'rh_inventario_merch';
 

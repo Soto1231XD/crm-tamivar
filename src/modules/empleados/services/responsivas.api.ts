@@ -60,6 +60,8 @@ export type CreateResponsivaPayload = {
 
 export type UpdateResponsivaPayload = Partial<Omit<CreateResponsivaPayload, "empleado_id">>;
 
+export type ResponsivaGlobal = ResponsivaEmpleado & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+export const getAllResponsivas = () => apiRequest<ResponsivaGlobal[]>("/responsivas-empleado");
 export const getResponsivasByEmpleado = (empleadoId: number) =>
   apiRequest<ResponsivaEmpleado[]>(`/responsivas-empleado/empleado/${empleadoId}`);
 

@@ -8,6 +8,7 @@ export interface AdelantoEmpleado {
   parcialidades: number | null;
   otro_descripcion: string | null;
   estatus: string;
+  motivo_rechazo?: string | null;
   monto_recuperado: string;
   fecha_solicitud: string;
   creado_en: string;
@@ -25,8 +26,11 @@ export type CreateAdelantoPayload = {
 
 export type UpdateAdelantoPayload = Partial<Omit<CreateAdelantoPayload, "empleado_id">> & {
   monto_recuperado?: number;
+  motivo_rechazo?: string | null;
 };
 
+export type AdelantoGlobal = AdelantoEmpleado & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+export const getAllAdelantos = () => apiRequest<AdelantoGlobal[]>("/adelantos-empleado");
 export const getAdelantosByEmpleado = (empleadoId: number) =>
   apiRequest<AdelantoEmpleado[]>(`/adelantos-empleado/empleado/${empleadoId}`);
 

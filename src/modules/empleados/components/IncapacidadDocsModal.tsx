@@ -14,6 +14,10 @@ const DOCS_IMSS: { tipo: string; label: string }[] = [
   { tipo: "imss_hoja_calificacion_st7", label: "Hoja de calificación ST-7" },
 ];
 
+const DOCS_PARTICULAR: { tipo: string; label: string }[] = [
+  { tipo: "particular_evidencia", label: "Evidencia / Comprobante" },
+];
+
 function formatDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
@@ -70,14 +74,15 @@ export function IncapacidadDocsModal({ incapacidad, empleadoId, canEdit, onClose
     }
   };
 
-  const slots = incapacidad.tipo === "IMSS" ? DOCS_IMSS : [];
-  const extraDocs = docs.filter(d => !DOCS_IMSS.some(s => s.tipo === d.tipo));
+  const slots = incapacidad.tipo === "IMSS" ? DOCS_IMSS : incapacidad.tipo === "Particular" ? DOCS_PARTICULAR : [];
+  const allSlotTipos = [...DOCS_IMSS, ...DOCS_PARTICULAR].map(s => s.tipo);
+  const extraDocs = docs.filter(d => !allSlotTipos.includes(d.tipo));
 
   return (
     <AppModal
       isOpen
       onClose={onClose}
-      title="Documentos de incapacidad"
+      title={incapacidad.tipo === "Particular" ? "Evidencia de incapacidad particular" : "Documentos de incapacidad"}
       maxWidthClassName="max-w-lg"
     >
       {/* Resumen de la incapacidad */}
@@ -152,7 +157,7 @@ export function IncapacidadDocsModal({ incapacidad, empleadoId, canEdit, onClose
                       <input
                         ref={el => { fileRefs.current[tipo] = el; }}
                         type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
+                        accept={incapacidad.tipo === "Particular" ? ".pdf,.jpg,.jpeg,.png,.heic,.webp" : ".pdf,.jpg,.jpeg,.png"}
                         className="hidden"
                         onChange={e => {
                           const f = e.target.files?.[0];

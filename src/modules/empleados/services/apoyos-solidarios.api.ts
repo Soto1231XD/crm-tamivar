@@ -23,6 +23,8 @@ export type CreateApoSolidarioPayload = {
 
 export type UpdateApoSolidarioPayload = Partial<Omit<CreateApoSolidarioPayload, "empleado_id">>;
 
+export type ApoSolidarioGlobal = ApoSolidario & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+export const getAllApoyos = () => apiRequest<ApoSolidarioGlobal[]>("/apoyos-solidarios");
 export const getApoyosByEmpleado = (empleadoId: number) =>
   apiRequest<ApoSolidario[]>(`/apoyos-solidarios/empleado/${empleadoId}`);
 

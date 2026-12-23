@@ -61,21 +61,35 @@ export function IncapacidadesTab({ incapacidades, loading, empleado, canEdit, up
     {
       header: "Estatus",
       render: (i: Incapacidad) => (
-        <BadgeSelect
-          value={i.estatus}
-          options={["Pendiente", "Aprobada", "Rechazada"]}
-          onChange={(val) => onEstatusChange(i.id, val)}
-          disabled={updatingEstatusIncId === i.id}
-          canEdit={canEdit}
-          getStyles={(val) => ({
-            backgroundColor:
-              val === "Aprobada"  ? "#dcfce7" :
-              val === "Rechazada" ? "#fee2e2" : "#fef3c7",
-            color:
-              val === "Aprobada"  ? "#15803d" :
-              val === "Rechazada" ? "#b91c1c" : "#b45309",
-          })}
-        />
+        <div className="flex items-center justify-center gap-1.5">
+          <BadgeSelect
+            value={i.estatus}
+            options={["Pendiente", "Aprobada", "Rechazada"]}
+            onChange={(val) => onEstatusChange(i.id, val)}
+            disabled={updatingEstatusIncId === i.id}
+            canEdit={canEdit}
+            getStyles={(val) => ({
+              backgroundColor:
+                val === "Aprobada"  ? "#dcfce7" :
+                val === "Rechazada" ? "#fee2e2" : "#fef3c7",
+              color:
+                val === "Aprobada"  ? "#15803d" :
+                val === "Rechazada" ? "#b91c1c" : "#b45309",
+            })}
+          />
+          {i.estatus === "Rechazada" && i.motivo_rechazo && (
+            <div className="group relative flex shrink-0 items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 cursor-pointer text-red-400 hover:text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20A10 10 0 0012 2z" />
+              </svg>
+              <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-52 -translate-x-1/2 scale-95 rounded-xl bg-slate-800 px-3 py-2 text-xs text-white opacity-0 shadow-lg transition-all group-hover:scale-100 group-hover:opacity-100">
+                <p className="mb-0.5 font-semibold text-slate-300">Motivo de rechazo</p>
+                <p className="leading-relaxed">{i.motivo_rechazo}</p>
+                <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-slate-800" />
+              </div>
+            </div>
+          )}
+        </div>
       ),
     },
     { header: "Descripción", render: (i: Incapacidad) => i.descripcion ?? <span className="text-slate-300">—</span> },

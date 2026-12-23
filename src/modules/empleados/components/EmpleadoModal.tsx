@@ -29,6 +29,8 @@ type Form = {
   tipo_sangre: string;
   contacto_emergencia_nombre: string;
   contacto_emergencia_telefono: string;
+  idmex: string;
+  estado_civil: string;
   estatus: "Activo" | "Baja";
 };
 
@@ -40,6 +42,8 @@ const EMPTY: Form = {
   telefono: "", correo: "", curp: "", rfc: "",
   genero: "", nss: "", direccion: "",
   tipo_sangre: "", contacto_emergencia_nombre: "", contacto_emergencia_telefono: "",
+  idmex: "",
+  estado_civil: "",
   estatus: "Activo",
 };
 
@@ -87,6 +91,8 @@ export function EmpleadoModal({ initial, prefillData, onSave, onClose }: Props) 
         tipo_sangre: initial.tipo_sangre ?? "",
         contacto_emergencia_nombre: initial.contacto_emergencia_nombre ?? "",
         contacto_emergencia_telefono: initial.contacto_emergencia_telefono ?? "",
+        idmex: initial.idmex ?? "",
+        estado_civil: initial.estado_civil ?? "",
         estatus: initial.estatus,
       });
       setFotoPreview(initial.foto_url ? (initial.foto_url.startsWith("/uploads") ? `${API_BASE}${initial.foto_url}` : initial.foto_url) : null);
@@ -144,6 +150,8 @@ export function EmpleadoModal({ initial, prefillData, onSave, onClose }: Props) 
         ...(form.tipo_sangre && { tipo_sangre: form.tipo_sangre }),
         ...(form.contacto_emergencia_nombre.trim() && { contacto_emergencia_nombre: form.contacto_emergencia_nombre.trim() }),
         ...(form.contacto_emergencia_telefono.trim() && { contacto_emergencia_telefono: form.contacto_emergencia_telefono.trim() }),
+        ...(form.idmex.trim() && { idmex: form.idmex.trim().toUpperCase() }),
+        ...(form.estado_civil && { estado_civil: form.estado_civil }),
         ...(isEdit && { estatus: form.estatus }),
       };
       await onSave(payload, fotoFile ?? undefined);
@@ -266,6 +274,22 @@ export function EmpleadoModal({ initial, prefillData, onSave, onClose }: Props) 
               <input type="text" className={INPUT} value={form.nss}
                 onChange={(e) => set("nss", e.target.value)} placeholder="Número de Seguro Social"
                 maxLength={11} />
+            </div>
+            <div>
+              <label className={LABEL}>IDMEX</label>
+              <input type="text" className={INPUT} value={form.idmex}
+                onChange={(e) => set("idmex", e.target.value.toUpperCase())} placeholder="Identificador IDMEX" />
+            </div>
+            <div>
+              <label className={LABEL}>Estado civil</label>
+              <select className={INPUT} value={form.estado_civil} onChange={(e) => set("estado_civil", e.target.value)}>
+                <option value="">— Sin especificar —</option>
+                <option value="Soltero/a">Soltero/a</option>
+                <option value="Casado/a">Casado/a</option>
+                <option value="Divorciado/a">Divorciado/a</option>
+                <option value="Viudo/a">Viudo/a</option>
+                <option value="Unión libre">Unión libre</option>
+              </select>
             </div>
             <div>
               <label className={LABEL}>Tipo de sangre</label>

@@ -18,6 +18,8 @@ export type CreateAmonestacionPayload = {
 
 export type UpdateAmonestacionPayload = Partial<Omit<CreateAmonestacionPayload, "empleado_id">>;
 
+export type AmonestacionGlobal = Amonestacion & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+export const getAllAmonestaciones = () => apiRequest<AmonestacionGlobal[]>("/amonestaciones");
 export const getAmonestacionesByEmpleado = (empleadoId: number) =>
   apiRequest<Amonestacion[]>(`/amonestaciones/empleado/${empleadoId}`);
 

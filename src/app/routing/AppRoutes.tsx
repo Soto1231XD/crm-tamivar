@@ -76,6 +76,12 @@ const MapaPage = lazy(() =>
 const EmpleadosPage = lazy(() =>
   import("@/modules/empleados/pages/EmpleadosPage").then((m) => ({ default: m.EmpleadosPage }))
 );
+const VistaGlobalRHPage = lazy(() =>
+  import("@/modules/empleados/pages/VistaGlobalRHPage").then((m) => ({ default: m.VistaGlobalRHPage }))
+);
+const EnvioMasivoNominaPage = lazy(() =>
+  import("@/modules/empleados/pages/EnvioMasivoNominaPage").then((m) => ({ default: m.EnvioMasivoNominaPage }))
+);
 const EmpleadoDetailPage = lazy(() =>
   import("@/modules/empleados/pages/EmpleadoDetailPage").then((m) => ({ default: m.EmpleadoDetailPage }))
 );
@@ -84,12 +90,6 @@ const CandidatosPage = lazy(() =>
 );
 const BecariosPage = lazy(() =>
   import("@/modules/becarios/pages/BecariosPage").then((m) => ({ default: m.BecariosPage }))
-);
-const EventosPage = lazy(() =>
-  import("@/modules/eventos-rh/pages/EventosPage").then((m) => ({ default: m.EventosPage }))
-);
-const EventoDetailPage = lazy(() =>
-  import("@/modules/eventos-rh/pages/EventoDetailPage").then((m) => ({ default: m.EventoDetailPage }))
 );
 const ArchivoRHPage = lazy(() =>
   import("@/modules/empleados/pages/ArchivoRHPage").then((m) => ({ default: m.ArchivoRHPage }))
@@ -190,6 +190,8 @@ export function AppRoutes() {
           <Route element={<ProtectedRoute module="rh_empleados" />}>
             <Route path="modulos/rh/empleados" element={<EmpleadosPage />} />
             <Route path="modulos/rh/empleados/:id" element={<EmpleadoDetailPage />} />
+            <Route path="modulos/rh/vista-global" element={<VistaGlobalRHPage />} />
+            <Route path="modulos/rh/envio-nomina" element={<EnvioMasivoNominaPage />} />
           </Route>
 
           <Route element={<ProtectedRoute module="rh_becarios" />}>
@@ -198,11 +200,6 @@ export function AppRoutes() {
 
           <Route element={<ProtectedRoute module="rh_candidatos" />}>
             <Route path="modulos/rh/candidatos" element={<CandidatosPage />} />
-          </Route>
-
-          <Route element={<ProtectedRoute module="rh_eventos" />}>
-            <Route path="modulos/rh/eventos" element={<EventosPage />} />
-            <Route path="modulos/rh/eventos/:id" element={<EventoDetailPage />} />
           </Route>
 
           <Route element={<ProtectedRoute module="rh_archivo" />}>

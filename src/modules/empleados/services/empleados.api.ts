@@ -22,6 +22,8 @@ export interface Empleado {
   tipo_sangre: string | null;
   contacto_emergencia_nombre: string | null;
   contacto_emergencia_telefono: string | null;
+  idmex: string | null;
+  estado_civil: string | null;
   estatus: "Activo" | "Baja";
   creado_en: string;
   actualizado_en: string;
@@ -47,6 +49,8 @@ export type CreateEmpleadoPayload = {
   tipo_sangre?: string;
   contacto_emergencia_nombre?: string;
   contacto_emergencia_telefono?: string;
+  idmex?: string;
+  estado_civil?: string;
 };
 
 export type UpdateEmpleadoPayload = Partial<CreateEmpleadoPayload> & {

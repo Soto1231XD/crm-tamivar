@@ -37,6 +37,8 @@ export type CreateActaPayload = {
 
 export type UpdateActaPayload = Partial<Omit<CreateActaPayload, "empleado_id">>;
 
+export type ActaGlobal = ActaAdministrativa & { empleado: { id: number; nombre: string; apellido_paterno: string; apellido_materno: string } };
+export const getAllActas = () => apiRequest<ActaGlobal[]>("/actas-administrativas");
 export const getActasByEmpleado = (empleadoId: number) =>
   apiRequest<ActaAdministrativa[]>(`/actas-administrativas/empleado/${empleadoId}`);
 
