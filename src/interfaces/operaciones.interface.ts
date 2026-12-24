@@ -13,6 +13,10 @@ export interface OperacionProceso {
   etapa_constancia: string | null;
   etapa_firma: string | null;
   etapa_recordatorios?: Record<string, { fecha: string; nota?: string }> | null;
+  telefono_propietario: string | null;
+  telefono_cliente: string | null;
+  cumpleanos_propietario: string | null;
+  cumpleanos_cliente: string | null;
   creado_en: string;
   actualizado_en: string;
 }

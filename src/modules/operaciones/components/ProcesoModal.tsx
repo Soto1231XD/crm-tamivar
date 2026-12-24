@@ -58,6 +58,8 @@ export function ProcesoModal({ initial, onSave, onClose }: Props) {
     estatus: null, etapa_expediente: null, etapa_documentos: null,
     etapa_avaluo: null, etapa_inscripcion: null, etapa_notaria: null,
     etapa_constancia: null, etapa_firma: null,
+    telefono_propietario: null, telefono_cliente: null,
+    cumpleanos_propietario: null, cumpleanos_cliente: null,
   });
   const [recordatorios, setRecordatorios] = useState<Record<string, { fecha: string; nota: string }>>({});
   const [saving, setSaving] = useState(false);
@@ -164,6 +166,22 @@ export function ProcesoModal({ initial, onSave, onClose }: Props) {
             <div className="sm:col-span-2">
               <label className={LABEL}>Propiedad <span className="text-red-500">*</span></label>
               <input type="text" className={INPUT} value={form.propiedad ?? ""} onChange={(e) => set("propiedad", e.target.value)} placeholder="Nombre o dirección de la propiedad" />
+            </div>
+            <div>
+              <label className={LABEL}>Teléfono propietario</label>
+              <input type="tel" className={INPUT} value={form.telefono_propietario ?? ""} onChange={(e) => set("telefono_propietario", e.target.value || null)} placeholder="Ej: 9981234567" />
+            </div>
+            <div>
+              <label className={LABEL}>Teléfono cliente</label>
+              <input type="tel" className={INPUT} value={form.telefono_cliente ?? ""} onChange={(e) => set("telefono_cliente", e.target.value || null)} placeholder="Ej: 9981234567" />
+            </div>
+            <div>
+              <label className={LABEL}>Cumpleaños propietario</label>
+              <input type="date" className={INPUT} value={form.cumpleanos_propietario ? form.cumpleanos_propietario.slice(0, 10) : ""} onChange={(e) => set("cumpleanos_propietario", e.target.value || null)} />
+            </div>
+            <div>
+              <label className={LABEL}>Cumpleaños cliente</label>
+              <input type="date" className={INPUT} value={form.cumpleanos_cliente ? form.cumpleanos_cliente.slice(0, 10) : ""} onChange={(e) => set("cumpleanos_cliente", e.target.value || null)} />
             </div>
             <div>
               <label className={LABEL}>Fecha de inicio</label>

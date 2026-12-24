@@ -13,6 +13,7 @@ import {
   getFiniquitadas, createFiniquitada, updateFiniquitada, deleteFiniquitada,
   getComisiones, createComision, updateComision,
 } from "../services/operaciones.api";
+import { createCarteraCliente } from "@/modules/carteraClientes/services/cartera-clientes.api";
 import { ProcesoModal } from "../components/ProcesoModal";
 import { FiniquitadaModal } from "../components/FiniquitadaModal";
 import { FiniquitadaWhatsappModal } from "../components/FiniquitadaWhatsappModal";
@@ -143,6 +144,41 @@ export function OperacionesPage() {
     try { setComisiones(await getComisiones()); } finally { setLoadingCom(false); }
   }
 
+  // ── Helpers ───────────────────────────────────────────
+  function parseBirthday(isoDate: string | null | undefined) {
+    if (!isoDate) return { cumple_dia: null, cumple_mes: null };
+    const d = new Date(isoDate);
+    if (isNaN(d.getTime())) return { cumple_dia: null, cumple_mes: null };
+    return { cumple_dia: d.getUTCDate(), cumple_mes: d.getUTCMonth() + 1 };
+  }
+
+  async function syncProcesoToCartera(data: Partial<OperacionProceso>) {
+    const tareas = [];
+    if (data.propietario?.trim() && data.telefono_propietario?.trim()) {
+      tareas.push(
+        createCarteraCliente({
+          nombre: data.propietario.trim(),
+          telefono:   data.telefono_propietario.trim(),
+          tipo:       "Vendedor",
+          propiedad:  data.propiedad ?? null,
+          ...parseBirthday(data.cumpleanos_propietario),
+        }),
+      );
+    }
+    if (data.cliente?.trim() && data.telefono_cliente?.trim()) {
+      tareas.push(
+        createCarteraCliente({
+          nombre: data.cliente.trim(),
+          telefono:   data.telefono_cliente.trim(),
+          tipo:       "Comprador",
+          propiedad:  data.propiedad ?? null,
+          ...parseBirthday(data.cumpleanos_cliente),
+        }),
+      );
+    }
+    if (tareas.length) await Promise.allSettled(tareas);
+  }
+
   // ── Handlers: Proceso ────────────────────────────────
   const handleSaveProceso = async (data: Partial<OperacionProceso>) => {
     const { id: _id, creado_en: _c, actualizado_en: _a, ...payload } = data as OperacionProceso;
@@ -154,6 +190,7 @@ export function OperacionesPage() {
         await createProceso(payload);
         toast.success("Operación creada con éxito.");
       }
+      await syncProcesoToCartera(data);
       await loadProceso();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "No se pudo guardar la operación.");
